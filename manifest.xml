@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Email Classification add-in for Outlook.
+  Replace every https://stpl-in.github.io/outlook-classification with the HTTPS address where the files are hosted
+  (see README.md), then upload this file in the Microsoft 365 admin center.
+-->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
+           xsi:type="MailApp">
+  <Id>58bf7457-e489-4eae-8331-7d61abfba9a7</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Seiton Technologies</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Email Classification"/>
+  <Description DefaultValue="Classify new emails as Public, Internal, External or Confidential. Unclassified emails can't be sent."/>
+  <IconUrl DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-128.png"/>
+  <SupportUrl DefaultValue="https://stpl-in.github.io/outlook-classification/support.html"/>
+  <AppDomains>
+    <AppDomain>https://stpl-in.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://stpl-in.github.io/outlook-classification/commands.html"/>
+        <RequestedHeight>250</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadWriteItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+  </Rule>
+  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.12">
+          <bt:Set Name="Mailbox"/>
+        </bt:Sets>
+      </Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <Runtimes>
+            <!-- HTML runtime for new Outlook, Outlook on the web and Mac; JS-only runtime for classic Outlook on Windows -->
+            <Runtime resid="WebViewRuntime.Url">
+              <Override type="javascript" resid="JSRuntime.Url"/>
+            </Runtime>
+          </Runtimes>
+          <DesktopFormFactor>
+            <FunctionFile resid="WebViewRuntime.Url"/>
+
+            <!-- "Classify" dropdown on the ribbon when writing a new email, reply or forward -->
+            <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="classificationGroup">
+                  <Label resid="Group.Label"/>
+                  <Control xsi:type="Menu" id="classifyMenu">
+                    <Label resid="Menu.Label"/>
+                    <Supertip>
+                      <Title resid="Menu.Label"/>
+                      <Description resid="Menu.Tip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon.16"/>
+                      <bt:Image size="32" resid="Icon.32"/>
+                      <bt:Image size="80" resid="Icon.80"/>
+                    </Icon>
+                    <Items>
+                      <Item id="classifyPublic">
+                        <Label resid="Public.Label"/>
+                        <Supertip>
+                          <Title resid="Public.Label"/>
+                          <Description resid="Public.Tip"/>
+                        </Supertip>
+                        <Icon>
+                          <bt:Image size="16" resid="Public.16"/>
+                          <bt:Image size="32" resid="Public.32"/>
+                          <bt:Image size="80" resid="Public.80"/>
+                        </Icon>
+                        <Action xsi:type="ExecuteFunction">
+                          <FunctionName>classifyPublic</FunctionName>
+                        </Action>
+                      </Item>
+                      <Item id="classifyInternal">
+                        <Label resid="Internal.Label"/>
+                        <Supertip>
+                          <Title resid="Internal.Label"/>
+                          <Description resid="Internal.Tip"/>
+                        </Supertip>
+                        <Icon>
+                          <bt:Image size="16" resid="Internal.16"/>
+                          <bt:Image size="32" resid="Internal.32"/>
+                          <bt:Image size="80" resid="Internal.80"/>
+                        </Icon>
+                        <Action xsi:type="ExecuteFunction">
+                          <FunctionName>classifyInternal</FunctionName>
+                        </Action>
+                      </Item>
+                      <Item id="classifyExternal">
+                        <Label resid="External.Label"/>
+                        <Supertip>
+                          <Title resid="External.Label"/>
+                          <Description resid="External.Tip"/>
+                        </Supertip>
+                        <Icon>
+                          <bt:Image size="16" resid="External.16"/>
+                          <bt:Image size="32" resid="External.32"/>
+                          <bt:Image size="80" resid="External.80"/>
+                        </Icon>
+                        <Action xsi:type="ExecuteFunction">
+                          <FunctionName>classifyExternal</FunctionName>
+                        </Action>
+                      </Item>
+                      <Item id="classifyConfidential">
+                        <Label resid="Confidential.Label"/>
+                        <Supertip>
+                          <Title resid="Confidential.Label"/>
+                          <Description resid="Confidential.Tip"/>
+                        </Supertip>
+                        <Icon>
+                          <bt:Image size="16" resid="Confidential.16"/>
+                          <bt:Image size="32" resid="Confidential.32"/>
+                          <bt:Image size="80" resid="Confidential.80"/>
+                        </Icon>
+                        <Action xsi:type="ExecuteFunction">
+                          <FunctionName>classifyConfidential</FunctionName>
+                        </Action>
+                      </Item>
+                    </Items>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+
+            <!-- Blocks sending until the email has a classification -->
+            <ExtensionPoint xsi:type="LaunchEvent">
+              <LaunchEvents>
+                <LaunchEvent Type="OnMessageSend" FunctionName="onMessageSendHandler" SendMode="Block"/>
+              </LaunchEvents>
+              <SourceLocation resid="WebViewRuntime.Url"/>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+        </Host>
+      </Hosts>
+
+      <Resources>
+        <bt:Images>
+          <bt:Image id="Icon.16" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-16.png"/>
+          <bt:Image id="Icon.32" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-32.png"/>
+          <bt:Image id="Icon.80" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-80.png"/>
+          <bt:Image id="Public.16" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/public-16.png"/>
+          <bt:Image id="Public.32" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/public-32.png"/>
+          <bt:Image id="Public.80" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/public-80.png"/>
+          <bt:Image id="Internal.16" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/internal-16.png"/>
+          <bt:Image id="Internal.32" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/internal-32.png"/>
+          <bt:Image id="Internal.80" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/internal-80.png"/>
+          <bt:Image id="External.16" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/external-16.png"/>
+          <bt:Image id="External.32" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/external-32.png"/>
+          <bt:Image id="External.80" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/external-80.png"/>
+          <bt:Image id="Confidential.16" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/confidential-16.png"/>
+          <bt:Image id="Confidential.32" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/confidential-32.png"/>
+          <bt:Image id="Confidential.80" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/confidential-80.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="WebViewRuntime.Url" DefaultValue="https://stpl-in.github.io/outlook-classification/commands.html"/>
+          <bt:Url id="JSRuntime.Url" DefaultValue="https://stpl-in.github.io/outlook-classification/commands.js"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="Group.Label" DefaultValue="Classification"/>
+          <bt:String id="Menu.Label" DefaultValue="Classify"/>
+          <bt:String id="Public.Label" DefaultValue="Public"/>
+          <bt:String id="Internal.Label" DefaultValue="Internal"/>
+          <bt:String id="External.Label" DefaultValue="External"/>
+          <bt:String id="Confidential.Label" DefaultValue="Confidential"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="Menu.Tip" DefaultValue="Choose a classification for this email: Public, Internal, External or Confidential. Every email must be classified before it can be sent."/>
+          <bt:String id="Public.Tip" DefaultValue="Approved for anyone to see, including the public."/>
+          <bt:String id="Internal.Tip" DefaultValue="For people inside the organisation only."/>
+          <bt:String id="External.Tip" DefaultValue="Can be shared with people outside the organisation."/>
+          <bt:String id="Confidential.Tip" DefaultValue="Sensitive information. Share only with named recipients who need it."/>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>
