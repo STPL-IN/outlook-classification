@@ -10,11 +10,11 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>58bf7457-e489-4eae-8331-7d61abfba9a7</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.0.0.1</Version>
   <ProviderName>Seiton Technologies</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Email Classification"/>
-  <Description DefaultValue="Classify new emails as Public, Internal, External or Confidential. Unclassified emails can't be sent."/>
+  <Description DefaultValue="Classify new emails as Public, Internal, External or Confidential. New emails start as Internal; unclassified emails can't be sent."/>
   <IconUrl DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-128.png"/>
   <SupportUrl DefaultValue="https://stpl-in.github.io/outlook-classification/support.html"/>
@@ -144,9 +144,10 @@
               </OfficeTab>
             </ExtensionPoint>
 
-            <!-- Blocks sending until the email has a classification -->
+            <!-- Tags new emails [Internal] by default, and checks the classification on send -->
             <ExtensionPoint xsi:type="LaunchEvent">
               <LaunchEvents>
+                <LaunchEvent Type="OnNewMessageCompose" FunctionName="onNewMessageComposeHandler"/>
                 <LaunchEvent Type="OnMessageSend" FunctionName="onMessageSendHandler" SendMode="Block"/>
               </LaunchEvents>
               <SourceLocation resid="WebViewRuntime.Url"/>

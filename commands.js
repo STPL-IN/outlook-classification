@@ -3,7 +3,9 @@
  *
  * - The "Classify" menu puts a tag at the start of the subject, e.g. "[Confidential] Q4 plan",
  *   and sets the internet header X-Classification so mail flow rules can act on it.
- * - On send, emails without a tag are blocked with a message asking the user to classify.
+ * - New emails, replies and forwards start as [Internal] unless they already have a tag.
+ * - On send, emails without a tag are blocked, and so are emails marked Internal that have
+ *   recipients outside the company.
  *
  * Written without async/await so it also runs in classic Outlook for Windows,
  * which loads this file directly in its JavaScript-only runtime.
@@ -125,6 +127,76 @@ function classifyConfidential(event) {
   applyLevel("Confidential", event);
 }
 
+// Email domains that count as inside the company. Add more if Seiton uses other domains.
+var INTERNAL_DOMAINS = ["seitontech.com"];
+
+function isInternalAddress(address) {
+  var email = (address || "").toLowerCase().trim();
+  var at = email.lastIndexOf("@");
+  if (at < 0) {
+    // No domain (e.g. an internal contact or group) counts as inside the company.
+    return true;
+  }
+  var domain = email.slice(at + 1);
+  for (var i = 0; i < INTERNAL_DOMAINS.length; i++) {
+    var d = INTERNAL_DOMAINS[i];
+    if (domain === d || domain.slice(-(d.length + 1)) === "." + d) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function getRecipients(field) {
+  return new Promise(function (resolve, reject) {
+    var item = Office.context.mailbox.item;
+    if (!item[field] || !item[field].getAsync) {
+      resolve([]);
+      return;
+    }
+    item[field].getAsync(function (result) {
+      if (result.status === Office.AsyncResultStatus.Succeeded) {
+        resolve(result.value || []);
+      } else {
+        reject(result.error);
+      }
+    });
+  });
+}
+
+function getOutsideRecipients() {
+  return Promise.all([getRecipients("to"), getRecipients("cc"), getRecipients("bcc")]).then(function (lists) {
+    var outside = [];
+    lists.forEach(function (list) {
+      list.forEach(function (r) {
+        if (!isInternalAddress(r.emailAddress)) {
+          outside.push(r.emailAddress);
+        }
+      });
+    });
+    return outside;
+  });
+}
+
+// Runs when a new email, reply or forward is opened: tags it [Internal] unless it already has a tag.
+function onNewMessageComposeHandler(event) {
+  getSubject()
+    .then(function (subject) {
+      if (levelFromSubject(subject)) {
+        return;
+      }
+      return setSubject(("[Internal] " + subject).trim()).then(function () {
+        return setHeader("Internal");
+      });
+    })
+    .catch(function () {
+      // If the default can't be applied, the send check still asks the user to classify.
+    })
+    .then(function () {
+      event.completed();
+    });
+}
+
 function onMessageSendHandler(event) {
   getSubject()
     .then(function (subject) {
@@ -133,13 +205,33 @@ function onMessageSendHandler(event) {
         event.completed({
           allowEvent: false,
           errorMessage:
-            "Please classify this email before sending. Choose Classify > Public, Internal, External or Confidential on the ribbon."
+            "Please classify this email before sending. Choose Email Classification (under Apps on the ribbon) and pick Public, Internal, External or Confidential."
         });
         return;
       }
-      // The user may have typed the tag by hand, so make sure the header matches it.
-      return setHeader(level).then(function () {
-        event.completed({ allowEvent: true });
+      var check = Promise.resolve([]);
+      if (level === "Internal") {
+        // If the recipients can't be read, don't block the email.
+        check = getOutsideRecipients().catch(function () {
+          return [];
+        });
+      }
+      return check.then(function (outside) {
+        if (outside.length > 0) {
+          event.completed({
+            allowEvent: false,
+            errorMessage:
+              "This email is marked Internal but is going to people outside Seiton (" +
+              outside.slice(0, 3).join(", ") +
+              (outside.length > 3 ? " and others" : "") +
+              "). Change the classification to External, Public or Confidential before sending."
+          });
+          return;
+        }
+        // The user may have typed the tag by hand, so make sure the header matches it.
+        return setHeader(level).then(function () {
+          event.completed({ allowEvent: true });
+        });
       });
     })
     .catch(function () {
@@ -155,6 +247,7 @@ if (typeof Office !== "undefined" && Office.actions && Office.actions.associate)
   Office.actions.associate("classifyExternal", classifyExternal);
   Office.actions.associate("classifyConfidential", classifyConfidential);
   Office.actions.associate("onMessageSendHandler", onMessageSendHandler);
+  Office.actions.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
 }
 
 if (typeof Office !== "undefined" && Office.onReady) {
