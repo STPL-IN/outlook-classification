@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Email Classification – What do these mean?</title>
+  <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script type="text/javascript" src="commands.js"></script>
+  <style>
+    :root {
+      --text: #1f1f1f;
+      --muted: #555;
+      --border: #e1e1e1;
+      --bg: #ffffff;
+      --card: #fafafa;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --text: #f3f3f3; --muted: #bdbdbd; --border: #3a3a3a; --bg: #1f1f1f; --card: #262626; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px 14px 24px;
+      font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+      font-size: 14px; line-height: 1.45; color: var(--text); background: var(--bg);
+    }
+    h1 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+    .intro { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
+    .card {
+      border: 1px solid var(--border); border-left: 4px solid var(--c);
+      border-radius: 6px; background: var(--card);
+      padding: 12px 12px 12px 12px; margin-bottom: 12px;
+    }
+    .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .badge {
+      width: 26px; height: 26px; border-radius: 6px; background: var(--c); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex: none;
+    }
+    .name { font-weight: 600; font-size: 15px; }
+    .meaning { margin: 0 0 6px; }
+    .examples { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+    .examples strong { color: var(--text); font-weight: 600; }
+    button {
+      font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--c); color: var(--c); background: transparent;
+      padding: 5px 12px; border-radius: 4px;
+    }
+    @media (prefers-color-scheme: dark) { button { color: #fff; } }
+    button:hover, button:focus-visible { background: var(--c); color: #fff; outline: none; }
+    .current .name::after {
+      content: "Current"; margin-left: 8px; font-size: 11px; font-weight: 600;
+      padding: 1px 6px; border-radius: 10px; background: var(--c); color: #fff; vertical-align: middle;
+    }
+    .rules { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 12px; font-size: 13px; color: var(--muted); }
+    .rules h2 { font-size: 14px; color: var(--text); margin: 0 0 6px; font-weight: 600; }
+    .rules ul { margin: 0; padding-left: 18px; }
+    .rules li { margin-bottom: 4px; }
+    #status { min-height: 18px; font-size: 13px; margin: 0 0 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>What do these classifications mean?</h1>
+  <p class="intro">Every email needs one of these four classifications. It appears at the start of the subject, for example <em>[Confidential] Q4 plan</em>.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <div class="card" id="card-Public" style="--c:#4A5568">
+    <div class="head"><div class="badge">P</div><div class="name">Public</div></div>
+    <p class="meaning">Approved for anyone to see, including the public.</p>
+    <p class="examples"><strong>For example:</strong> published brochures, press releases, job adverts, website content.</p>
+    <button type="button" data-level="Public">Use Public</button>
+  </div>
+
+  <div class="card" id="card-Internal" style="--c:#2B6CB0">
+    <div class="head"><div class="badge">I</div><div class="name">Internal</div></div>
+    <p class="meaning">For people inside Seitôn only.</p>
+    <p class="examples"><strong>For example:</strong> team updates, internal meetings, leave and timesheet requests, project notes.</p>
+    <button type="button" data-level="Internal">Use Internal</button>
+  </div>
+
+  <div class="card" id="card-External" style="--c:#2F855A">
+    <div class="head"><div class="badge">E</div><div class="name">External</div></div>
+    <p class="meaning">Can be shared with people outside Seitôn.</p>
+    <p class="examples"><strong>For example:</strong> general correspondence with clients, vendors and partners, such as meeting requests and project updates.</p>
+    <button type="button" data-level="External">Use External</button>
+  </div>
+
+  <div class="card" id="card-Confidential" style="--c:#C53030">
+    <div class="head"><div class="badge">C</div><div class="name">Confidential</div></div>
+    <p class="meaning">Sensitive information. Share only with named recipients who need it.</p>
+    <p class="examples"><strong>For example:</strong> salaries and personal data, contracts, pricing and commercial terms, audit findings.</p>
+    <button type="button" data-level="Confidential">Use Confidential</button>
+  </div>
+
+  <div class="rules">
+    <h2>Good to know</h2>
+    <ul>
+      <li>New emails start as <strong>Internal</strong>. Change it if the email is for someone else.</li>
+      <li>An email marked <strong>Internal</strong> can't be sent to addresses outside Seitôn. Choose External, Public or Confidential instead.</li>
+      <li>Replies and forwards keep the original email's classification.</li>
+      <li>To change the classification, pick another one here or under <strong>Apps &gt; Email Classification</strong>.</li>
+    </ul>
+  </div>
+
+  <script>
+    (function () {
+      var statusEl = document.getElementById("status");
+
+      function markCurrent(level) {
+        ["Public", "Internal", "External", "Confidential"].forEach(function (l) {
+          var card = document.getElementById("card-" + l);
+          if (card) card.classList.toggle("current", l === level);
+        });
+      }
+
+      function refresh() {
+        if (typeof getSubject !== "function") return;
+        getSubject().then(function (subject) {
+          markCurrent(levelFromSubject(subject));
+        }).catch(function () {});
+      }
+
+      function apply(level) {
+        statusEl.textContent = "Applying " + level + "…";
+        applyLevel(level, {
+          completed: function () {
+            statusEl.textContent = "This email is now classified as " + level + ".";
+            refresh();
+          }
+        });
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll("button[data-level]"), function (btn) {
+        btn.addEventListener("click", function () { apply(btn.getAttribute("data-level")); });
+      });
+
+      if (typeof Office !== "undefined" && Office.onReady) {
+        Office.onReady(function (info) {
+          if (!Office.context || !Office.context.mailbox || !Office.context.mailbox.item) {
+            // Opened outside an email being written: hide the buttons.
+            Array.prototype.forEach.call(document.querySelectorAll("button[data-level]"), function (b) { b.style.display = "none"; });
+            return;
+          }
+          refresh();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

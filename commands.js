@@ -18,6 +18,18 @@ var HEADER_NAME = "X-Classification";
 var TAG_PATTERN = /^((?:\s*(?:RE|FW|FWD|AW|WG)\s*:\s*)*)\s*\[(Public|Internal|External|Confidential)\]\s*/i;
 var NOTICE_KEY = "classificationNotice";
 
+// What each classification means. Shown in the banner at the top of the email (max ~150 characters).
+var MEANINGS = {
+  Public: "approved for anyone to see, including the public.",
+  Internal: "for people inside Seit\u00f4n only.",
+  External: "can be shared with people outside Seit\u00f4n.",
+  Confidential: "sensitive information. Share only with named recipients who need it."
+};
+
+function meaningNotice(level, note) {
+  return "Classified as " + level + (note ? " (" + note + ")" : "") + ": " + MEANINGS[level];
+}
+
 function getSubject() {
   return new Promise(function (resolve, reject) {
     Office.context.mailbox.item.subject.getAsync(function (result) {
@@ -101,7 +113,7 @@ function applyLevel(level, event) {
       return setHeader(level);
     })
     .then(function () {
-      return showNotice("This email is classified as " + level + ".");
+      return showNotice(meaningNotice(level));
     })
     .catch(function (error) {
       return showNotice("Couldn't apply the classification: " + (error && error.message ? error.message : "unknown error"));
@@ -178,16 +190,22 @@ function getOutsideRecipients() {
   });
 }
 
-// Runs when a new email, reply or forward is opened: tags it [Internal] unless it already has a tag.
+// Runs when a new email, reply or forward is opened: tags it [Internal] unless it already has a tag,
+// and shows what the classification means.
 function onNewMessageComposeHandler(event) {
   getSubject()
     .then(function (subject) {
-      if (levelFromSubject(subject)) {
-        return;
+      var existing = levelFromSubject(subject);
+      if (existing) {
+        return showNotice(meaningNotice(existing) + " To change it, use Apps > Email Classification.");
       }
-      return setSubject(("[Internal] " + subject).trim()).then(function () {
-        return setHeader("Internal");
-      });
+      return setSubject(("[Internal] " + subject).trim())
+        .then(function () {
+          return setHeader("Internal");
+        })
+        .then(function () {
+          return showNotice(meaningNotice("Internal", "default") + " To change it, use Apps > Email Classification.");
+        });
     })
     .catch(function () {
       // If the default can't be applied, the send check still asks the user to classify.
@@ -240,15 +258,18 @@ function onMessageSendHandler(event) {
     });
 }
 
-// Register the functions named in manifest.xml.
-if (typeof Office !== "undefined" && Office.actions && Office.actions.associate) {
-  Office.actions.associate("classifyPublic", classifyPublic);
-  Office.actions.associate("classifyInternal", classifyInternal);
-  Office.actions.associate("classifyExternal", classifyExternal);
-  Office.actions.associate("classifyConfidential", classifyConfidential);
-  Office.actions.associate("onMessageSendHandler", onMessageSendHandler);
-  Office.actions.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
-}
+// Register the functions named in manifest.xml. This file is also loaded by help.html,
+// where registering isn't needed, so errors here are ignored.
+try {
+  if (typeof Office !== "undefined" && Office.actions && Office.actions.associate) {
+    Office.actions.associate("classifyPublic", classifyPublic);
+    Office.actions.associate("classifyInternal", classifyInternal);
+    Office.actions.associate("classifyExternal", classifyExternal);
+    Office.actions.associate("classifyConfidential", classifyConfidential);
+    Office.actions.associate("onMessageSendHandler", onMessageSendHandler);
+    Office.actions.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
+  }
+} catch (e) {}
 
 if (typeof Office !== "undefined" && Office.onReady) {
   Office.onReady(function () {});

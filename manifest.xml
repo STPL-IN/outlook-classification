@@ -10,7 +10,7 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>58bf7457-e489-4eae-8331-7d61abfba9a7</Id>
-  <Version>1.0.0.1</Version>
+  <Version>1.0.0.2</Version>
   <ProviderName>Seiton Technologies</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Email Classification"/>
@@ -138,6 +138,21 @@
                           <FunctionName>classifyConfidential</FunctionName>
                         </Action>
                       </Item>
+                      <Item id="classifyHelp">
+                        <Label resid="Help.Label"/>
+                        <Supertip>
+                          <Title resid="Help.Label"/>
+                          <Description resid="Help.Tip"/>
+                        </Supertip>
+                        <Icon>
+                          <bt:Image size="16" resid="Help.16"/>
+                          <bt:Image size="32" resid="Help.32"/>
+                          <bt:Image size="80" resid="Help.80"/>
+                        </Icon>
+                        <Action xsi:type="ShowTaskpane">
+                          <SourceLocation resid="Help.Url"/>
+                        </Action>
+                      </Item>
                     </Items>
                   </Control>
                 </Group>
@@ -161,6 +176,9 @@
           <bt:Image id="Icon.16" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-16.png"/>
           <bt:Image id="Icon.32" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-32.png"/>
           <bt:Image id="Icon.80" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/icon-80.png"/>
+          <bt:Image id="Help.16" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/help-16.png"/>
+          <bt:Image id="Help.32" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/help-32.png"/>
+          <bt:Image id="Help.80" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/help-80.png"/>
           <bt:Image id="Public.16" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/public-16.png"/>
           <bt:Image id="Public.32" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/public-32.png"/>
           <bt:Image id="Public.80" DefaultValue="https://stpl-in.github.io/outlook-classification/assets/public-80.png"/>
@@ -176,11 +194,13 @@
         </bt:Images>
         <bt:Urls>
           <bt:Url id="WebViewRuntime.Url" DefaultValue="https://stpl-in.github.io/outlook-classification/commands.html"/>
+          <bt:Url id="Help.Url" DefaultValue="https://stpl-in.github.io/outlook-classification/help.html"/>
           <bt:Url id="JSRuntime.Url" DefaultValue="https://stpl-in.github.io/outlook-classification/commands.js"/>
         </bt:Urls>
         <bt:ShortStrings>
           <bt:String id="Group.Label" DefaultValue="Classification"/>
           <bt:String id="Menu.Label" DefaultValue="Classify"/>
+          <bt:String id="Help.Label" DefaultValue="What do these mean?"/>
           <bt:String id="Public.Label" DefaultValue="Public"/>
           <bt:String id="Internal.Label" DefaultValue="Internal"/>
           <bt:String id="External.Label" DefaultValue="External"/>
@@ -188,6 +208,7 @@
         </bt:ShortStrings>
         <bt:LongStrings>
           <bt:String id="Menu.Tip" DefaultValue="Choose a classification for this email: Public, Internal, External or Confidential. Every email must be classified before it can be sent."/>
+          <bt:String id="Help.Tip" DefaultValue="Opens a panel explaining each classification, with examples."/>
           <bt:String id="Public.Tip" DefaultValue="Approved for anyone to see, including the public."/>
           <bt:String id="Internal.Tip" DefaultValue="For people inside the organisation only."/>
           <bt:String id="External.Tip" DefaultValue="Can be shared with people outside the organisation."/>
